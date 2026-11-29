@@ -1,7 +1,9 @@
 #include <iostream>
+#include <rpg/Guerreiro.hpp>
+#include <rpg/Inimigo.hpp>
+#include <rpg/Mago.hpp>
 using namespace std;
 
 int main(){
-    cout << "resenha" << endl;
     return 0;
 }

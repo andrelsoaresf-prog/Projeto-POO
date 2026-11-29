@@ -1,0 +1,41 @@
+#ifndef _PERSONAGEM_HPP_
+#define _PERSONAGEM_HPP_
+
+#include <string>
+
+class Personagem{
+protected:
+int vida_;
+int mana_;
+std::string nome_;
+
+public:
+    Personagem(int vida, int mana, const std::string& nome);
+
+    virtual ~Personagem() = default;
+
+    void set_vida(int vida);
+
+    void set_mana(int mana);
+
+    void set_nome(std::string nome);
+
+    void recebe_dano(int dano);
+
+    [[nodiscard]] int vida() const;
+    [[nodiscard]] int mana() const;
+    [[nodiscard]] const std::string nome() const;
+
+    virtual int habilidadeOfensiva(int consulta) = 0;
+    virtual int habilidadeDefensiva(int consulta) = 0;
+
+    std::string ficha();
+
+    Personagem(const Personagem&) = delete;
+    Personagem& operator=(const Personagem&) = delete;
+};
+
+
+
+
+#endif
