@@ -2,6 +2,7 @@
 #define RPG_PERSONAGEM_HPP
 
 #include <string>
+#include <ostream>
 
 class Personagem {
 protected:
@@ -31,5 +32,7 @@ public:
     Personagem(const Personagem&) = delete;
     Personagem& operator=(const Personagem&) = delete;
 };
+
+std::ostream& operator<<(std::ostream& os, const Personagem& p);
 
 #endif

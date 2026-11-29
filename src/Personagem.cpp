@@ -58,3 +58,8 @@ std::string Personagem::ficha() {
            " | HP: " + std::to_string(vida_) +
            " | Mana: " + std::to_string(mana_) + ")";
 }
+
+std::ostream& operator<<(std::ostream& os, const Personagem& p) {
+    os << p.nome() << " [Vida: " << p.vida() << " | Mana: " << p.mana() << "]";
+    return os;
+}

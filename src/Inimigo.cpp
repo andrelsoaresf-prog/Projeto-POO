@@ -1,8 +1,12 @@
 #include "rpg/Inimigo.hpp"
 
+int Inimigo::vivos_ = 0; int Inimigo::criados_ = 0;
+
 Inimigo::Inimigo(int vida, int mana, const std::string& nome, int dano)
     : Personagem(vida, mana, nome) 
-    {set_dano(dano);}
+    { set_dano(dano); ++vivos_; ++criados_; }
+
+Inimigo::~Inimigo() { --vivos_; }
 
 void Inimigo::set_dano(int dano) {
     if (dano <= 0) {
@@ -15,6 +19,9 @@ void Inimigo::set_dano(int dano) {
 int Inimigo::dano() const {
     return dano_;
 }
+int Inimigo::vivos() { return vivos_; }
+
+int Inimigo::criados() { return criados_; }
 
 int Inimigo::habilidadeOfensiva(int consulta) {
     if (consulta == 1) {
