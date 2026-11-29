@@ -8,10 +8,10 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 # Biblioteca com as classes do domínio (R3)
 add_library(rpg_lib
-    src/Entidade.cpp
-    src/Guerreiro.cpp
+    src/Personagem.cpp
     src/Mago.cpp
-    src/Grupo.cpp
+    src/Guerreiro.cpp
+    src/Inimigo.cpp
 )
 
 # Permite #include "rpg/classe.hpp" (R2)

@@ -1,5 +1,5 @@
-#ifndef _ATAQUECRITICO_HPP_
-#define _ATAQUECRITICO_HPP_
+#ifndef RPG_ATAQUECRITICO_HPP
+#define RPG_ATAQUECRITICO_HPP
 
 class AtaqueCritico {
 public:
