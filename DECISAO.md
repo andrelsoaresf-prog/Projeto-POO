@@ -6,3 +6,5 @@
 | 29/11/2026 | 01:30 |usei o Gemini para corrigir erros de sintaxe nos .hpp e .cpp 
 | 29/11/2026 | 01:47 |usei o Gemini para corrigir erro de sintaxe dos atributos e métodos statics
 | 29/11/2026 | 01:47 |usei o Gemini para entender como o operador << funciona e se a minha ideia de classe Combate daria certo
+| 29/11/2026 | 20:22 |usei o Gemini para fazer o contrato.hpp
+| 29/11/2026 | 20:22 |usei o Gemini para corrigir o main.cpp de acordo com os requisitos 
