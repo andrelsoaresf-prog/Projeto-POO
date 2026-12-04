@@ -6,6 +6,8 @@
 #include <type_traits>
 #include <utility>
 #include <vector>
+#include "rpg/ErrosArena.hpp"
+#include <optional>
 
 template <typename T>
 class RegistroDeArena : private std::vector<T> {
@@ -75,6 +77,34 @@ public:
             }
             return log;
         }
+    }
+
+    [[nodiscard]] std::optional<std::string> buscarResumoPorNome(const std::string& nome_alvo) const {
+        if constexpr (std::is_same_v<T, std::string>) {
+            for (const auto& evento : *this) {
+                if (evento.find(nome_alvo) != std::string::npos) {
+                    return evento;
+                }
+            }
+            return std::nullopt;
+        } else {
+            for (const auto& combatente : *this) {
+                if (combatente && combatente->nome() == nome_alvo) {
+                    return combatente->ficha();
+                }
+            }
+            return std::nullopt;
+        }
+    }
+
+    [[nodiscard]] const T& consultarPosicao(std::size_t indice) const {
+        if (indice >= size()) {
+            throw ErroCombatenteAusente(
+                "Indice de combatente fora dos limites da arena",
+                indice,
+                size());
+        }
+        return (*this)[indice];
     }
 };
 
