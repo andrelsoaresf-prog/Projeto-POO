@@ -18,6 +18,71 @@ A posse exclusiva dos objetos polimórficos é gerida por `std::unique_ptr<Perso
 
 ---
 
+---
+
+## O que o compilador disse (Unidade III — V1)
+
+### Quebra 1: Instanciar `RegistroDeArena` com um tipo proibido (`int&`)
+Ao declarar `RegistroDeArena<int&> quebra_referencia;` no `src/main.cpp`, o primeiro `static_assert` (`!std::is_reference_v<T>`) disparou imediatamente na definição do template:
+
+```text
+/home/andre-luis/Área de trabalho/POO/C++/Projeto-POO/include/rpg/RegistroDeArena.hpp: In instantiation of 'class RegistroDeArena<int&>':
+/home/andre-luis/Área de trabalho/POO/C++/Projeto-POO/src/main.cpp:22:31:   required from here
+/home/andre-luis/Área de trabalho/POO/C++/Projeto-POO/include/rpg/RegistroDeArena.hpp:14:25: error: static assertion failed: RegistroDeArena nao aceita referencias: o registro deve deter a posse dos elementos.
+   14 |     static_assert(!std::is_reference_v<T>,
+      |                   ^~~~~~~~~~~~~~~~~~~~~~~
+/home/andre-luis/Área de trabalho/POO/C++/Projeto-POO/include/rpg/RegistroDeArena.hpp:14:25: note: '!(bool)std::is_reference_v<int&>' evaluates to false
+```
+
+### Quebra 2: Trocar `if constexpr` por `if` comum em `resumoGeral()`
+Ao substituir `if constexpr (std::is_same_v<T, std::string>)` por `if` comum no `include/rpg/RegistroDeArena.hpp`, o compilador tentou compilar ambos os ramos para as duas instanciações usadas no `main.cpp`, falhando no ramo de ponteiro quando `T = std::string` (e no ramo de concatenação textual quando `T = std::unique_ptr<Personagem>`):
+
+```text
+/home/andre-luis/Área de trabalho/POO/C++/Projeto-POO/include/rpg/RegistroDeArena.hpp: In instantiation of 'std::string RegistroDeArena<T>::resumoGeral() const [with T = std::__cxx11::basic_string<char>; std::string = std::__cxx11::basic_string<char>]':
+/home/andre-luis/Área de trabalho/POO/C++/Projeto-POO/src/main.cpp:58:82:   required from here
+/home/andre-luis/Área de trabalho/POO/C++/Projeto-POO/include/rpg/RegistroDeArena.hpp:44:45: error: base operand of '->' has non-pointer type 'const std::__cxx11::basic_string<char>'
+   44 |                 saida += "- Combatente: " + item->nome() +
+      |                                             ^~
+/home/andre-luis/Área de trabalho/POO/C++/Projeto-POO/include/rpg/RegistroDeArena.hpp:45:52: error: base operand of '->' has non-pointer type 'const std::__cxx11::basic_string<char>'
+   45 |                          " (HP: " + std::to_string(item->vida()) + ")\n";
+      |                                                    ^~
+```
+
+### Quebra 3: Acrescentar valor em `MotivoRecusa` sem tratar no `switch`
+Ao adicionar `FadigaExtrema` ao `enum class MotivoRecusa` sem atualizar o `switch` da função `descrever()`, o compilador acusou o caso em falta com a flag `[-Wswitch]`:
+
+```text
+In file included from include/rpg/RegistroDeArena.hpp:9,
+                 from include/rpg/Combate.hpp:5,
+                 from src/main.cpp:1:
+include/rpg/ErrosArena.hpp: In function 'std::string_view descrever(MotivoRecusa)':
+include/rpg/ErrosArena.hpp:53:12: warning: enumeration value 'FadigaExtrema' not handled in switch [-Wswitch]
+   53 |     switch (motivo) {
+      |            ^
+```
+
+
+---
+
+## Unidade III — Decisões de Projeto
+
+### 5. Por que a sua classe virou um template?
+Na Unidade II, a classe `Combate` encapsulava exclusivamente um vetor de ponteiros de `Personagem` para gerir os inscritos na arena. Sem generalizar essa estrutura em `RegistroDeArena<T>`, seria necessário duplicar a mesma lógica de armazenamento protegido, inserção via `operator+=` e geração de listagem para criar um registro de eventos textuais (`RegistroDeArena<std::string>`) ou qualquer outro registro de partida (como histórico de turnos ou inventário).
+
+### 6. Qual a razão de domínio de cada restrição?
+* **`!std::is_reference_v<T>`:** O registro da arena detém a posse exclusiva dos combatentes e dos registros históricos inscritos durante o combate; se alguém instanciar `RegistroDeArena` com um tipo de referência (`int&` ou `Personagem&`), o objeto referenciado pode ser destruído fora da arena enquanto o registro ainda tenta acessá-lo, gerando referências pendentes (*dangling references*).
+* **`std::is_move_constructible_v<T>`:** Como a arena armazena combatentes polimórficos não-copiáveis (`std::unique_ptr<Personagem>`) e precisa realocar a memória interna conforme novos participantes entram na batalha, instanciar o template com um tipo que não suporta movimentação impediria o crescimento seguro da arena sem cópias.
+
+### 7. Por que cada operação de erro tem a forma que tem?
+* **`std::optional` (`buscarResumoPorNome`):** A ausência de um combatente em uma consulta por nome é um resultado esperado do domínio (o jogador pesquisou um personagem que não entrou naquela arena), pelo que quem chama segue o fluxo normal verificando `has_value()` sem necessidade de interromper a execução.
+* **`std::variant<FichaCombatente, MotivoRecusa>` (`interpretarFicha`):** Ao validar uma ficha submetida à arena, quem chama precisa saber exatamente qual regra falhou (nome vazio, vida nula, mana negativa ou nível inválido) para exibir o motivo específico ou tomar decisões diferentes conforme o caso.
+* **Exceções (`ErroFichaInvalida` e `ErroCombatenteAusente` derivadas de `ErroArena`):** Em `exigirFicha` e `consultarPosicao`, o chamador assume o contrato de que os dados ou o índice são válidos e precisa do resultado diretamente; quando a pré-condição falha, não há valor válido a devolver e o desenrolar da pilha via exceção impede o avanço com um estado corrompido.
+
+### 8. Por que a base do CRTP não é virtual, e por que o construtor é protegido?
+A base `ContadorDeInstancias<T>` não possui destrutor virtual porque nunca é usada para posse polimórfica nem apagada através de um ponteiro `ContadorDeInstancias<T>*` (o polimorfismo ocorre apenas via `Personagem`), o que evita adicionar o ponteiro oculto da *vtable* e o custo de despacho dinâmico a uma classe que só faz contagem estática. Os construtores e o destrutor são `protected` para impedir que qualquer código instancie um `ContadorDeInstancias<T>` avulso fora da hierarquia, garantindo que os contadores só sejam alterados quando uma subclasse real (`Mago`, `Guerreiro` ou `Inimigo`) nasce ou morre.
+
+---
+
 ## Registro de Uso de Inteligência Artificial
 **Uso de LLM:**
 | data | horário | Uso |
@@ -32,8 +97,14 @@ A posse exclusiva dos objetos polimórficos é gerida por `std::unique_ptr<Perso
 | 29/11/2026 | 20:22 |usei o Gemini para fazer o contrato.hpp
 | 29/11/2026 | 20:22 |usei o Gemini para corrigir o main.cpp de acordo com os requisitos 
 | 30/11/2026 | 14:19 |usei o Gemini para me auxiliar na criação do README
+| 03/12/2026 | 21:03 |usei o Gemini para me ensinar como fazer os templates e fazer a parte do if constexpr que não foi ensinado em sala
+| 03/12/2026 | 21:22 |usei o Gemini para me ajudar como fazer o ErrosArena.cpp
+| 03/12/2026 | 21:27 |usei o Gemini para fazer o main.cpp com todas os requisitos da atividade
+| 03/12/2026 | 21:48 |usei o Gemini para me ajudar a fazer as respostas do DECISAO.md de forma mais organizada
+
 
 **Erros da LLM:**
 -Quando fui pedir para me auxiliar em como fazer as classes o Gemini fez o código inteiro sem eu pedir, ai eu só falei para apenas eu codar
+-sugeriu inicialmente o uso de `std::pointer_traits` dentro do `operator+=` de `RegistroDeArena.hpp` (que falharia ao instanciar com `std::string`) e sugeriu rodar `make` sem `-Wall` no alvo executável para disparar o aviso `-Wswitch` na Quebra 3, corrigido em seguida com a simplificação do `operator+=` e a execução direta com `g++ -Wall -Wextra`.
 
 **Validação:** Todo o código gerado ou sugerido foi revisado, integrado à hierarquia original de personagens, compilado localmente sem avisos via `make verifica` e testado em execução.
