@@ -3,9 +3,10 @@
 
 #include "rpg/AtaqueCritico.hpp"
 #include "rpg/Personagem.hpp"
+#include "rpg/ContadorDeInstancias.hpp"
 #include <string>
 
-class Guerreiro final : public Personagem, public AtaqueCritico {
+class Guerreiro final : public Personagem, public AtaqueCritico, public ContadorDeInstancias<Guerreiro> {
     int dano_arma_;
     int critico_;
 
