@@ -6,6 +6,7 @@
 #include "rpg/Personagem.hpp"
 #include "rpg/RegistroDeArena.hpp"
 #include "rpg/contrato.hpp"
+#include "rpg/Arma.hpp"
 
 #include <iostream>
 #include <memory>
@@ -21,9 +22,9 @@ int main() {
     {
         std::cout << "=== 1. o acervo polimorfico ===\n";
         std::vector<std::unique_ptr<Personagem>> acervo;
-        acervo.push_back(std::make_unique<Mago>(100, 80, "Merlin", 35));
-        acervo.push_back(std::make_unique<Guerreiro>(150, 40, "Arthur", 25, 70));
-        acervo.push_back(std::make_unique<Inimigo>(120, 50, "Malakor", 20));
+        acervo.push_back(std::make_unique<Mago>(100, 80, "Merlin", Arma("Varinha", 35)));
+        acervo.push_back(std::make_unique<Guerreiro>(150, 40, "Arthur", Arma("Espada", 25), 70));
+        acervo.push_back(std::make_unique<Inimigo>(120, 50, "Malakor", Arma("Bastão", 20)));
 
         for (const auto& p : acervo) {
             std::cout << p->ficha() << "\n";
@@ -35,10 +36,10 @@ int main() {
         }
 
         Combate arena;
-        arena += std::make_unique<Mago>(90, 60, "Morgana", 30);
-        arena += std::make_unique<Guerreiro>(140, 30, "Lancelot", 22, 60);
-        arena += std::make_unique<Inimigo>(110, 40, "Goblin Rei", 18);
-        arena += std::make_unique<Mago>(95, 70, "Wanda", 35);
+        arena += std::make_unique<Mago>(90, 60, "Morgana", Arma("Cajado", 30));
+        arena += std::make_unique<Guerreiro>(140, 30, "Lancelot", Arma("Espada longa", 22), 60);
+        arena += std::make_unique<Inimigo>(110, 40, "Goblin Rei", Arma("Clava", 25));
+        arena += std::make_unique<Mago>(95, 70, "Wanda", Arma("Grimório", 40));
 
         std::cout << "Inscritos na arena: " << arena.size() << "\n";
         std::cout << arena.simularRodada();

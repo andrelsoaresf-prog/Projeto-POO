@@ -1,20 +1,11 @@
 #include "rpg/Mago.hpp"
 
-Mago::Mago(int vida, int mana, const std::string& nome, int dano)
-    : Personagem(vida, mana, nome) {
-    set_dano_magia(dano);
+Mago::Mago(int vida, int mana, const std::string& nome, Arma arma)
+    : Personagem(vida, mana, nome, arma) {
 }
 
 int Mago::dano_magia() const {
-    return dano_magia_;
-}
-
-void Mago::set_dano_magia(int dano) {
-    if (dano <= 0) {
-        dano_magia_ = 10;
-    } else {
-        dano_magia_ = dano;
-    }
+    return Personagem::arma_.dano();
 }
 
 int Mago::habilidadeOfensiva(int consulta) {

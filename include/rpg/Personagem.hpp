@@ -3,15 +3,17 @@
 
 #include <string>
 #include <ostream>
+#include "rpg/Arma.hpp"
 
 class Personagem {
 protected:
     int vida_;
     int mana_;
     std::string nome_;
+    Arma arma_;
 
 public:
-    Personagem(int vida, int mana, const std::string& nome);
+    Personagem(int vida, int mana, const std::string& nome, Arma arma);
 
     virtual ~Personagem() = default;
 

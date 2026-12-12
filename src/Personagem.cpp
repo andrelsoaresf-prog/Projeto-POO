@@ -1,7 +1,7 @@
 #include "rpg/Personagem.hpp"
 #include <utility>
 
-Personagem::Personagem(int vida, int mana, const std::string& nome) {
+Personagem::Personagem(int vida, int mana, const std::string& nome, Arma arma) : arma_(arma) {
     set_mana(mana);
     set_nome(nome);
     set_vida(vida);
