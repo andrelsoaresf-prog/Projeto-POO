@@ -3,7 +3,7 @@
 
 JanelaArena::JanelaArena(QWidget* parent) : QWidget(parent) {
     setWindowTitle("Arena RPG - Qt (Unidade III)");
-    resize(720, 480);
+    resize(1000, 800);
 
     setStyleSheet(R"(
         QWidget {
@@ -17,16 +17,25 @@ JanelaArena::JanelaArena(QWidget* parent) : QWidget(parent) {
             font-weight: bold;
             padding: 4px 0px;
         }
-        QLineEdit {
+        QLineEdit, QComboBox {
             background-color: #1e293b;
             color: #f8fafc;
             border: 1px solid #3b82f6;
             border-radius: 6px;
             padding: 6px 10px;
         }
-        QLineEdit:focus {
+        QLineEdit:focus, QComboBox:focus {
             border: 2px solid #60a5fa;
             background-color: #243249;
+        }
+        QComboBox::drop-down {
+            border: none;
+            padding-right: 8px;
+        }
+        QComboBox QAbstractItemView {
+            background-color: #1e293b;
+            color: #f8fafc;
+            selection-background-color: #2563eb;
         }
         QPushButton {
             background-color: #2563eb;
@@ -64,33 +73,60 @@ JanelaArena::JanelaArena(QWidget* parent) : QWidget(parent) {
     )");
 
     auto* layoutPrincipal = new QVBoxLayout(this);
+    layoutPrincipal->setSpacing(10);
+    layoutPrincipal->setContentsMargins(16, 16, 16, 16);
 
     labelTitulo_ = new QLabel("=== ARENA DE COMBATE RPG ===", this);
     layoutPrincipal->addWidget(labelTitulo_);
 
-    auto* layoutCadastro = new QHBoxLayout();
+    auto* layoutLinha1 = new QHBoxLayout();
+
+    comboClasse_ = new QComboBox(this);
+    comboClasse_->addItem("Guerreiro");
+    comboClasse_->addItem("Mago");
+    comboClasse_->addItem("Inimigo");
 
     campoNome_ = new QLineEdit(this);
-    campoNome_->setPlaceholderText("Nome (ex: Aragorn)");
+    campoNome_->setPlaceholderText("Nome do combatente...");
+
+    comboArma_ = new QComboBox(this);
+    comboArma_->addItem("Espada Longa (+10 dano)", 10);
+    comboArma_->addItem("Cajado Arcano (+12 dano)", 15);
+    comboArma_->addItem("Varinha Mágica (+10 dano)", 10);
+    comboArma_->addItem("Machado de Guerra (+12 dano)", 12);
+    comboArma_->addItem("Adaga Sombria (+5 dano)", 5);
+    comboArma_->addItem("Grimorio Antigo (+15 dano)", 15);
+    comboArma_->addItem("Tridente (+12 dano)", 12);
+    comboArma_->addItem("Espada Curta (+8 dano)", 8);
+    comboArma_->addItem("Katana (+10 dano)", 10);
+    comboArma_->addItem("Katana Amaldiçoada (+15 dano)", 15);
+    comboArma_->addItem("Machadinha (+6 dano)", 6);
+    comboArma_->addItem("Lança (+8 dano)", 8);
+
+
+    layoutLinha1->addWidget(comboClasse_);
+    layoutLinha1->addWidget(campoNome_);
+    layoutLinha1->addWidget(comboArma_);
+    layoutPrincipal->addLayout(layoutLinha1);
+
+    auto* layoutLinha2 = new QHBoxLayout();
 
     campoVida_ = new QLineEdit(this);
-    campoVida_->setPlaceholderText("Vida (ex: 120)");
+    campoVida_->setPlaceholderText("Vida base (ex: 100)");
 
     campoMana_ = new QLineEdit(this);
-    campoMana_->setPlaceholderText("Mana (ex: 50)");
+    campoMana_->setPlaceholderText("Mana base (ex: 50)");
 
     campoNivel_ = new QLineEdit(this);
-    campoNivel_->setPlaceholderText("Nivel (1-20)");
+    campoNivel_->setPlaceholderText("Nivel (1 a 20)");
 
-    botaoInscrever_ = new QPushButton("Inscrever", this);
+    botaoInscrever_ = new QPushButton("Inscrever na Arena", this);
 
-    layoutCadastro->addWidget(campoNome_);
-    layoutCadastro->addWidget(campoVida_);
-    layoutCadastro->addWidget(campoMana_);
-    layoutCadastro->addWidget(campoNivel_);
-    layoutCadastro->addWidget(botaoInscrever_);
-
-    layoutPrincipal->addLayout(layoutCadastro);
+    layoutLinha2->addWidget(campoVida_);
+    layoutLinha2->addWidget(campoMana_);
+    layoutLinha2->addWidget(campoNivel_);
+    layoutLinha2->addWidget(botaoInscrever_);
+    layoutPrincipal->addLayout(layoutLinha2);
 
     listaCombatentes_ = new QListWidget(this);
     layoutPrincipal->addWidget(listaCombatentes_);
@@ -98,38 +134,47 @@ JanelaArena::JanelaArena(QWidget* parent) : QWidget(parent) {
     auto* layoutAcoes = new QHBoxLayout();
 
     campoIndiceConsulta_ = new QLineEdit(this);
-    campoIndiceConsulta_->setPlaceholderText("Indice para consultar (ex: 0 ou 99)");
+    campoIndiceConsulta_->setPlaceholderText("Indice (ex: 0 ou 99)");
 
     botaoConsultar_ = new QPushButton("Consultar Posicao", this);
-    botaoSimular_ = new QPushButton("Simular Rodada", this);
+    botaoRodada_ = new QPushButton("Rodada Simples", this);
+    botaoCombateCompleto_ = new QPushButton("Batalha Mortal (Combate)", this);
 
     layoutAcoes->addWidget(campoIndiceConsulta_);
     layoutAcoes->addWidget(botaoConsultar_);
-    layoutAcoes->addWidget(botaoSimular_);
-
+    layoutAcoes->addWidget(botaoRodada_);
+    layoutAcoes->addWidget(botaoCombateCompleto_);
     layoutPrincipal->addLayout(layoutAcoes);
 
     labelStatus_ = new QLabel(QString::fromStdString(relatarEstado()), this);
     layoutPrincipal->addWidget(labelStatus_);
 
-    // Ligações modernas (Signals & Slots)
     connect(botaoInscrever_, &QPushButton::clicked, this, &JanelaArena::aoClicarInscrever);
     connect(campoNivel_, &QLineEdit::returnPressed, this, &JanelaArena::aoClicarInscrever);
     connect(botaoConsultar_, &QPushButton::clicked, this, &JanelaArena::aoClicarConsultar);
-    connect(botaoSimular_, &QPushButton::clicked, this, &JanelaArena::aoClicarSimular);
+    connect(botaoRodada_, &QPushButton::clicked, this, &JanelaArena::aoClicarRodada);
+    connect(botaoCombateCompleto_, &QPushButton::clicked, this, &JanelaArena::aoClicarCombateCompleto);
 }
 
 void JanelaArena::atualizarListaVisual() {
     listaCombatentes_->clear();
+    std::size_t i = 0;
     for (const auto& combatente : arena_) {
         if (combatente) {
-            listaCombatentes_->addItem(QString::fromStdString(combatente->ficha()));
+            const std::string tag = combatente->heroico() ? "[Heroi] " : "[Inimigo] ";
+            const std::string linha = "#" + std::to_string(i) + " " + tag + combatente->ficha();
+            listaCombatentes_->addItem(QString::fromStdString(linha));
         }
+        ++i;
     }
 }
 
 void JanelaArena::aoClicarInscrever() {
     const std::string nome = campoNome_->text().trimmed().toStdString();
+    const std::string classeEscolhida = comboClasse_->currentText().toStdString();
+
+    const int danoArma = comboArma_->currentData().toInt();
+    const std::string nomeArma = comboArma_->currentText().toStdString();
 
     bool okVida = false;
     bool okMana = false;
@@ -154,12 +199,19 @@ void JanelaArena::aoClicarInscrever() {
     }
 
     const auto& ficha = std::get<FichaCombatente>(resultado);
+    Arma armaEscolhida(nomeArma, danoArma);
 
-    if (ficha.nivel % 2 == 0) {
-        arena_ += std::make_unique<Mago>(ficha.vida, ficha.mana, ficha.nome, Arma("Cajado Arcano", 25));
+    if (classeEscolhida == "Mago") {
+        arena_ += std::make_unique<Mago>(ficha.vida, ficha.mana, ficha.nome, armaEscolhida, ficha.nivel);
+    } else if (classeEscolhida == "Inimigo") {
+        arena_ += std::make_unique<Inimigo>(ficha.vida, ficha.mana, ficha.nome, armaEscolhida, ficha.nivel);
     } else {
-        arena_ += std::make_unique<Guerreiro>(ficha.vida, ficha.mana, ficha.nome, Arma("Espada Longa", 20), 50);
+        arena_ += std::make_unique<Guerreiro>(ficha.vida, ficha.mana, ficha.nome, armaEscolhida, ficha.nivel);
     }
+
+    historicoInscritos_.push_back(RegistroVisual{
+        classeEscolhida, ficha.nome, ficha.vida, ficha.mana, ficha.nivel, nomeArma, danoArma
+    });
 
     atualizarListaVisual();
 
@@ -194,11 +246,33 @@ void JanelaArena::aoClicarConsultar() {
     }
 }
 
-void JanelaArena::aoClicarSimular() {
+void JanelaArena::aoClicarRodada() {
     const std::string log = arena_.simularRodada();
     atualizarListaVisual();
-    QMessageBox::information(this, "Resultado da Rodada", QString::fromStdString(log));
+    QMessageBox::information(this, "Rodada Simples (RegistroDeArena)", QString::fromStdString(log));
     labelStatus_->setText(QString::fromStdString(relatarEstado()));
+}
+
+void JanelaArena::aoClicarCombateCompleto() {
+    if (historicoInscritos_.size() < 2) {
+        QMessageBox::warning(this, "Arena vazia", "Inscreva pelo menos 1 Heroi e 1 Inimigo para iniciar o Combate!");
+        return;
+    }
+
+    Combate batalha;
+    for (const auto& reg : historicoInscritos_) {
+        Arma arma(reg.nomeArma, reg.danoArma);
+        if (reg.classe == "Mago") {
+            batalha.Adicionar_Combatente(std::make_unique<Mago>(reg.vidaBase, reg.manaBase, reg.nome, arma, reg.nivel));
+        } else if (reg.classe == "Inimigo") {
+            batalha.Adicionar_Combatente(std::make_unique<Inimigo>(reg.vidaBase, reg.manaBase, reg.nome, arma, reg.nivel));
+        } else {
+            batalha.Adicionar_Combatente(std::make_unique<Guerreiro>(reg.vidaBase, reg.manaBase, reg.nome, arma, reg.nivel));
+        }
+    }
+
+    const std::string resultadoBatalha = batalha.Comecar_Combate();
+    QMessageBox::information(this, "Resultado da Batalha Mortal", QString::fromStdString(resultadoBatalha));
 }
 
 std::string JanelaArena::relatarEstado() const {

@@ -8,7 +8,7 @@
 class Mago final : public Personagem, public ContadorDeInstancias<Mago> {
 
 public:
-    Mago(int vida, int mana, const std::string& nome, Arma arma);
+    Mago(int vida, int mana, const std::string& nome, Arma arma, int nivel = 1);
 
     [[nodiscard]] int dano_magia() const;
 

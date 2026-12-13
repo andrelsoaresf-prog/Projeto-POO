@@ -10,7 +10,7 @@ class Guerreiro final : public Personagem, public AtaqueCritico, public Contador
     int critico_;
 
 public:
-    Guerreiro(int vida, int mana, const std::string& nome, Arma arma, int critico = 50);
+    Guerreiro(int vida, int mana, const std::string& nome, Arma arma, int nivel = 1, int critico = 50);
 
     [[nodiscard]] int dano_arma() const;
     [[nodiscard]] int critico() const;

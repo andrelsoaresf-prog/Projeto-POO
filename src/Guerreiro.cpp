@@ -1,13 +1,13 @@
 #include "rpg/Guerreiro.hpp"
 #include <random>
 
-Guerreiro::Guerreiro(int vida, int mana, const std::string& nome, Arma arma, int critico)
-    : Personagem(vida, mana, nome, arma) {
+Guerreiro::Guerreiro(int vida, int mana, const std::string& nome, Arma arma, int nivel, int critico)
+    : Personagem(vida, mana, nome, arma, nivel) {
     set_critico(critico);
 }
 
 int Guerreiro::dano_arma() const {
-    return Personagem::arma_.dano();
+    return Personagem::arma_.dano() + nivel_;
 }
 
 int Guerreiro::critico() const {

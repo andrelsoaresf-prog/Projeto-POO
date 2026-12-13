@@ -103,11 +103,13 @@ A base `ContadorDeInstancias<T>` não possui destrutor virtual porque nunca é u
 | 03/12/2026 | 21:48 | usei o Gemini para me ajudar a fazer as respostas do DECISAO.md de forma mais organizada
 | 12/12/2026 | 22:35 | usei o Gemini para aprender os fundamentos do Qt6 Widgets, configurar a compilação condicional no CMakeLists.txt e estruturar a classe JanelaArena com layouts e connects modernos 
 | 12/12/2026 | 23:02 | usei o Gemini para me ajudar a fazer o Bloco C e fazer a interface gráfica ficar colorida
+| 13/12/2026 | 15:35 | usei o Gemini para adicionar o atributo nivel na classe base Personagem e atualizar a JanelaArena com QComboBox para selecao de classe e arma e simulacao de combate
 
 **Erros da LLM:**
 -Quando fui pedir para me auxiliar em como fazer as classes o Gemini fez o código inteiro sem eu pedir, ai eu só falei para apenas eu codar
 -sugeriu inicialmente o uso de `std::pointer_traits` dentro do `operator+=` de `RegistroDeArena.hpp` (que falharia ao instanciar com `std::string`) e sugeriu rodar `make` sem `-Wall` no alvo executável para disparar o aviso `-Wswitch` na Quebra 3, corrigido em seguida com a simplificação do `operator+=` e a execução direta com `g++ -Wall -Wextra`.
 -Para configurar o IntelliSense do Qt6 no VS Code, o assistente indicou apenas ativar CMAKE_EXPORT_COMPILE_COMMANDS ON no CMakeLists.txt, omitindo que o arquivo é gerado dentro de build/ e precisa ser linkado na raiz do projeto para a extensão C/C++ reconhecer os includes do Qt.
 -Na estruturação inicial do Bloco B, o assistente sugeriu colocar JanelaArena.hpp dentro de include/rpg/, o que misturaria cabeçalhos dependentes do Qt no diretório do núcleo; identifiquei o risco para o requisito A1 e mantive o cabeçalho da janela isolado em src/JanelaArena.hpp.
+-identifiquei que o assistente havia definido o limite de nivel em ErrosArena.hpp na etapa anterior sem ter criado o atributo correspondente nas classes de personagem, corrigindo essa inconsistencia no dominio.
 
 **Validação:** Todo o código gerado ou sugerido foi revisado, integrado à hierarquia original de personagens, compilado localmente sem avisos via `make verifica` e testado em execução.

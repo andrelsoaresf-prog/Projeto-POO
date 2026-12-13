@@ -1,11 +1,11 @@
 #include "rpg/Mago.hpp"
 
-Mago::Mago(int vida, int mana, const std::string& nome, Arma arma)
-    : Personagem(vida, mana, nome, arma) {
+Mago::Mago(int vida, int mana, const std::string& nome, Arma arma, int nivel)
+    : Personagem(vida, mana, nome, arma, nivel) {
 }
 
 int Mago::dano_magia() const {
-    return Personagem::arma_.dano();
+    return Personagem::arma_.dano() + nivel_;
 }
 
 int Mago::habilidadeOfensiva(int consulta) {
@@ -17,7 +17,8 @@ int Mago::habilidadeOfensiva(int consulta) {
         mana_ -= 10;
         return dano_magia();
     }
-    return 0;
+
+    return dano_magia()/2;
 }
 
 int Mago::habilidadeDefensiva(int consulta) {
@@ -30,9 +31,10 @@ int Mago::habilidadeDefensiva(int consulta) {
         vida_ += 30;
         return 30;
     }
+
     return 0;
 }
 
-bool Mago::heroico() const{
+bool Mago::heroico() const {
     return true;
 }

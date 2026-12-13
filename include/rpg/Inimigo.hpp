@@ -5,10 +5,10 @@
 #include "rpg/ContadorDeInstancias.hpp"
 #include <string>
 
-class Inimigo final : public Personagem, public ContadorDeInstancias<Inimigo>{
+class Inimigo final : public Personagem, public ContadorDeInstancias<Inimigo> {
 
 public:
-    Inimigo(int vida, int mana, const std::string& nome, Arma arma);
+    Inimigo(int vida, int mana, const std::string& nome, Arma arma, int nivel = 1);
     ~Inimigo() override;
 
     [[nodiscard]] int dano() const;
