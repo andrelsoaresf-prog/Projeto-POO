@@ -1,28 +1,14 @@
 cmake_minimum_required(VERSION 3.16)
-project(ProjetoPOO_RPG VERSION 1.0 LANGUAGES CXX)
+project(ProjetoPOO_RPG VERSION 3.0 LANGUAGES CXX)
 
-# Requisito R3: Padrão C++17 estrito
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# Biblioteca com as classes do domínio (R3)
-add_library(rpg_lib
-    src/Personagem.cpp
-    src/Mago.cpp
-    src/Guerreiro.cpp
-    src/Inimigo.cpp
-    src/Arma.cpp
-    src/Combate.cpp
-)
+option(CONSTRUIR_GUI "Compilar a interface grafica em Qt6" ON)
 
-# Permite #include "rpg/classe.hpp" (R2)
-target_include_directories(rpg_lib PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
-)
-
-# Portão de avisos obrigatório da Unidade I + -Werror (R3)
-target_compile_options(rpg_lib PRIVATE
+set(PORTAO_AVISOS
     -Wall
     -Wextra
     -Wpedantic
@@ -37,6 +23,34 @@ target_compile_options(rpg_lib PRIVATE
     -Werror
 )
 
-# Executável principal ligado à biblioteca (R3)
+add_library(rpg_lib
+    src/Personagem.cpp
+    src/Mago.cpp
+    src/Guerreiro.cpp
+    src/Inimigo.cpp
+    src/Arma.cpp
+    src/Combate.cpp
+)
+
+target_include_directories(rpg_lib PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+target_compile_options(rpg_lib PRIVATE ${PORTAO_AVISOS})
+
 add_executable(rpg_app src/main.cpp)
 target_link_libraries(rpg_app PRIVATE rpg_lib)
+target_compile_options(rpg_app PRIVATE ${PORTAO_AVISOS})
+
+if(CONSTRUIR_GUI)
+    find_package(Qt6 REQUIRED COMPONENTS Widgets)
+    set(CMAKE_AUTOMOC ON)
+
+    add_executable(rpg_gui 
+        src/main_gui.cpp
+        src/JanelaArena.cpp
+    )
+
+    target_link_libraries(rpg_gui PRIVATE rpg_lib Qt6::Widgets)
+    target_compile_options(rpg_gui PRIVATE ${PORTAO_AVISOS})
+endif()

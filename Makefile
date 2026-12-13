@@ -1,18 +1,26 @@
 BUILD_DIR := build
-BIN := $(BUILD_DIR)/rpg_app
+BIN_CLI := $(BUILD_DIR)/rpg_app
+BIN_GUI := $(BUILD_DIR)/rpg_gui
 
-.PHONY: all roda verifica limpa
+.PHONY: all roda gui sem-gui verifica limpa
 
 all:
-	cmake -S . -B $(BUILD_DIR)
+	cmake -S . -B $(BUILD_DIR) -DCONSTRUIR_GUI=ON
 	cmake --build $(BUILD_DIR)
 
 roda: all
-	./$(BIN)
+	./$(BIN_CLI)
+
+gui: all
+	./$(BIN_GUI)
+
+sem-gui: limpa
+	cmake -S . -B $(BUILD_DIR) -DCONSTRUIR_GUI=OFF
+	cmake --build $(BUILD_DIR)
 
 verifica: all
 	@echo "Executando verificacao..."
-	@OUT=$$(./$(BIN)); \
+	@OUT=$$(./$(BIN_CLI)); \
 	echo "$$OUT"; \
 	LAST_LINE=$$(echo "$$OUT" | tail -n 1); \
 	if [ "$$LAST_LINE" = "vivos=0" ]; then \

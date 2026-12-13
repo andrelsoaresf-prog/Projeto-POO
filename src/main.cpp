@@ -1,12 +1,4 @@
-#include "rpg/Arma.hpp"
-#include "rpg/Combate.hpp"
-#include "rpg/ErrosArena.hpp"
-#include "rpg/Guerreiro.hpp"
-#include "rpg/Inimigo.hpp"
-#include "rpg/Mago.hpp"
-#include "rpg/Personagem.hpp"
-#include "rpg/RegistroDeArena.hpp"
-#include "rpg/contrato.hpp"
+#include "rpg/rpg.hpp"
 
 #include <iostream>
 #include <memory>
