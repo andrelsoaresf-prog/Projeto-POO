@@ -12,5 +12,6 @@
 #include "rpg/Mago.hpp"
 #include "rpg/Personagem.hpp"
 #include "rpg/RegistroDeArena.hpp"
+#include "rpg/Relatavel.hpp"
 
 #endif

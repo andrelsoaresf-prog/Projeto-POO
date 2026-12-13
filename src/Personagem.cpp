@@ -53,10 +53,10 @@ std::string Personagem::ficha() {
     int cura = habilidadeDefensiva(1);
     int dano = habilidadeOfensiva(1);
 
-    return "Ficha de: " + nome_ + "(Recuperou: " + std::to_string(cura) +
-           " | Dano causado: " + std::to_string(dano) +
+    return "Ficha de " + nome_ + " [Cura: " + std::to_string(cura) +
+           " | Dano: " + std::to_string(dano) +
            " | HP: " + std::to_string(vida_) +
-           " | Mana: " + std::to_string(mana_) + ")";
+           " | Mana: " + std::to_string(mana_) + "]";
 }
 
 std::ostream& operator<<(std::ostream& os, const Personagem& p) {

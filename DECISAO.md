@@ -87,24 +87,27 @@ A base `ContadorDeInstancias<T>` não possui destrutor virtual porque nunca é u
 **Uso de LLM:**
 | data | horário | Uso |
 | :--- | :--- | :--- |
-| 27/11/2026 | 14:13 |usei o Gemini para saber o que escrever exatamente no CMakeLists e no Makefile
-| 27/11/2026 | 16:25 |usei o Gemini para tirar duvidas sobre alguns comandos do git 
-| 27/11/2026 | 17:22 |usei o Gemini para descobrir como funciona a biblioteca <random>
-| 27/11/2026 | 17:22 |usei o Gemini para aprender como renomear os commits que não estavam no imperativo
-| 29/11/2026 | 01:30 |usei o Gemini para corrigir erros de sintaxe nos .hpp e .cpp 
-| 29/11/2026 | 01:47 |usei o Gemini para corrigir erro de sintaxe dos atributos e métodos statics
-| 29/11/2026 | 01:47 |usei o Gemini para entender como o operador << funciona e se a minha ideia de classe Combate daria certo
-| 29/11/2026 | 20:22 |usei o Gemini para fazer o contrato.hpp
-| 29/11/2026 | 20:22 |usei o Gemini para corrigir o main.cpp de acordo com os requisitos 
-| 30/11/2026 | 14:19 |usei o Gemini para me auxiliar na criação do README
-| 03/12/2026 | 21:03 |usei o Gemini para me ensinar como fazer os templates e fazer a parte do if constexpr que não foi ensinado em sala
-| 03/12/2026 | 21:22 |usei o Gemini para me ajudar como fazer o ErrosArena.cpp
-| 03/12/2026 | 21:27 |usei o Gemini para fazer o main.cpp com todas os requisitos da atividade
-| 03/12/2026 | 21:48 |usei o Gemini para me ajudar a fazer as respostas do DECISAO.md de forma mais organizada
-
+| 27/11/2026 | 14:13 | usei o Gemini para saber o que escrever exatamente no CMakeLists e no Makefile
+| 27/11/2026 | 16:25 | usei o Gemini para tirar duvidas sobre alguns comandos do git 
+| 27/11/2026 | 17:22 | usei o Gemini para descobrir como funciona a biblioteca <random>
+| 27/11/2026 | 17:22 | usei o Gemini para aprender como renomear os commits que não estavam no imperativo
+| 29/11/2026 | 01:30 | usei o Gemini para corrigir erros de sintaxe nos .hpp e .cpp 
+| 29/11/2026 | 01:47 | usei o Gemini para corrigir erro de sintaxe dos atributos e métodos statics
+| 29/11/2026 | 01:47 | usei o Gemini para entender como o operador << funciona e se a minha ideia de classe Combate daria certo
+| 29/11/2026 | 20:22 | usei o Gemini para fazer o contrato.hpp
+| 29/11/2026 | 20:22 | usei o Gemini para corrigir o main.cpp de acordo com os requisitos 
+| 30/11/2026 | 14:19 | usei o Gemini para me auxiliar na criação do README
+| 03/12/2026 | 21:03 | usei o Gemini para me ensinar como fazer os templates e fazer a parte do if constexpr que não foi ensinado em sala
+| 03/12/2026 | 21:22 | usei o Gemini para me ajudar como fazer o ErrosArena.cpp
+| 03/12/2026 | 21:27 | usei o Gemini para fazer o main.cpp com todas os requisitos da atividade
+| 03/12/2026 | 21:48 | usei o Gemini para me ajudar a fazer as respostas do DECISAO.md de forma mais organizada
+| 12/12/2026 | 22:35 | usei o Gemini para aprender os fundamentos do Qt6 Widgets, configurar a compilação condicional no CMakeLists.txt e estruturar a classe JanelaArena com layouts e connects modernos 
+| 12/12/2026 | 23:02 | usei o Gemini para me ajudar a fazer o Bloco C e fazer a interface gráfica ficar colorida
 
 **Erros da LLM:**
 -Quando fui pedir para me auxiliar em como fazer as classes o Gemini fez o código inteiro sem eu pedir, ai eu só falei para apenas eu codar
 -sugeriu inicialmente o uso de `std::pointer_traits` dentro do `operator+=` de `RegistroDeArena.hpp` (que falharia ao instanciar com `std::string`) e sugeriu rodar `make` sem `-Wall` no alvo executável para disparar o aviso `-Wswitch` na Quebra 3, corrigido em seguida com a simplificação do `operator+=` e a execução direta com `g++ -Wall -Wextra`.
+-Para configurar o IntelliSense do Qt6 no VS Code, o assistente indicou apenas ativar CMAKE_EXPORT_COMPILE_COMMANDS ON no CMakeLists.txt, omitindo que o arquivo é gerado dentro de build/ e precisa ser linkado na raiz do projeto para a extensão C/C++ reconhecer os includes do Qt.
+-Na estruturação inicial do Bloco B, o assistente sugeriu colocar JanelaArena.hpp dentro de include/rpg/, o que misturaria cabeçalhos dependentes do Qt no diretório do núcleo; identifiquei o risco para o requisito A1 e mantive o cabeçalho da janela isolado em src/JanelaArena.hpp.
 
 **Validação:** Todo o código gerado ou sugerido foi revisado, integrado à hierarquia original de personagens, compilado localmente sem avisos via `make verifica` e testado em execução.
