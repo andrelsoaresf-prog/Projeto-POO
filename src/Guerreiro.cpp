@@ -54,3 +54,7 @@ int Guerreiro::habilidadeDefensiva(int consulta) {
     }
     return 0;
 }
+
+bool Guerreiro::heroico() const {
+    return true;
+}

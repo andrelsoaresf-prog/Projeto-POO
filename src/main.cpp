@@ -1,3 +1,4 @@
+#include "rpg/Arma.hpp"
 #include "rpg/Combate.hpp"
 #include "rpg/ErrosArena.hpp"
 #include "rpg/Guerreiro.hpp"
@@ -6,7 +7,6 @@
 #include "rpg/Personagem.hpp"
 #include "rpg/RegistroDeArena.hpp"
 #include "rpg/contrato.hpp"
-#include "rpg/Arma.hpp"
 
 #include <iostream>
 #include <memory>
@@ -16,7 +16,7 @@ namespace rpg {
 int total_vivos_crtp() noexcept {
     return Mago::vivos() + Guerreiro::vivos() + Inimigo::vivos();
 }
-} 
+} // namespace rpg
 
 int main() {
     {
@@ -35,7 +35,7 @@ int main() {
             std::cout << *p << "\n";
         }
 
-        Combate arena;
+        RegistroDeArena<std::unique_ptr<Personagem>> arena;
         arena += std::make_unique<Mago>(90, 60, "Morgana", Arma("Cajado", 30));
         arena += std::make_unique<Guerreiro>(140, 30, "Lancelot", Arma("Espada longa", 22), 60);
         arena += std::make_unique<Inimigo>(110, 40, "Goblin Rei", Arma("Clava", 25));
@@ -74,9 +74,9 @@ int main() {
             }
         };
 
-        testar_ficha("Gandalf", 120, 90, 10); 
-        testar_ficha("", 100, 50, 5);        
-        testar_ficha("Orque", 0, 20, 3);      
+        testar_ficha("Gandalf", 120, 90, 10);
+        testar_ficha("", 100, 50, 5);
+        testar_ficha("Orque", 0, 20, 3);
         testar_ficha("Elfo", 80, -10, 4);
 
         auto busca_inexistente = arena.buscarResumoPorNome("Sauron");
@@ -106,6 +106,15 @@ int main() {
                       << " (indice=" << e.indice_tentado()
                       << ", total=" << e.total_disponivel() << ")\n";
         }
+
+        std::cout << "\n=== 6. o combate completo ===\n";
+        Combate batalha_final;
+        batalha_final.Adicionar_Combatente(std::make_unique<Guerreiro>(140, 50, "Aragorn", Arma("Anduril", 30), 65));
+        batalha_final.Adicionar_Combatente(std::make_unique<Mago>(95, 80, "Gandalf", Arma("Cajado Branco", 35)));
+        batalha_final.Adicionar_Combatente(std::make_unique<Inimigo>(160, 60, "Balrog", Arma("Chicote de Fogo", 28)));
+        batalha_final.Adicionar_Combatente(std::make_unique<Inimigo>(110, 40, "Uruk-hai", Arma("Cimitarra", 22)));
+
+        std::cout << batalha_final.Comecar_Combate();
     }
 
     std::cout << "depois do escopo:\n";

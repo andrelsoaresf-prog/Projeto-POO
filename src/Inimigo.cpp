@@ -33,3 +33,7 @@ int Inimigo::habilidadeDefensiva(int consulta) {
     }
     return 0;
 }
+
+bool Inimigo::heroico() const{
+    return false;
+}

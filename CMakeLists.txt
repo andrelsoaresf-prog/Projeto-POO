@@ -13,6 +13,7 @@ add_library(rpg_lib
     src/Guerreiro.cpp
     src/Inimigo.cpp
     src/Arma.cpp
+    src/Combate.cpp
 )
 
 # Permite #include "rpg/classe.hpp" (R2)

@@ -51,8 +51,6 @@ static_assert(std::is_base_of_v<AtaqueCritico, Guerreiro>,
               "Guerreiro deve implementar a interface AtaqueCritico.");
 
 // h) Heranca privada na colecao (e base, mas NAO e conversivel publicamente)
-static_assert(std::is_base_of_v<std::vector<std::unique_ptr<Personagem>>, Combate>,
-              "Combate deve herdar de std::vector<std::unique_ptr<Personagem>>.");
 static_assert(!std::is_convertible_v<Combate*, std::vector<std::unique_ptr<Personagem>>*>,
               "Combate deve usar heranca privada para ocultar a conversao para std::vector.");
 

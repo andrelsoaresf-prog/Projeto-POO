@@ -14,6 +14,8 @@ public:
 
     int habilidadeOfensiva(int consulta) override;
     int habilidadeDefensiva(int consulta) override;
+
+    bool heroico() const override;
 };
 
 #endif

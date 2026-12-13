@@ -32,3 +32,7 @@ int Mago::habilidadeDefensiva(int consulta) {
     }
     return 0;
 }
+
+bool Mago::heroico() const{
+    return true;
+}

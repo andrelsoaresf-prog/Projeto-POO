@@ -4,8 +4,9 @@
 #include <string>
 #include <ostream>
 #include "rpg/Arma.hpp"
+#include "rpg/Heroico.hpp"
 
-class Personagem {
+class Personagem : public Heroico{
 protected:
     int vida_;
     int mana_;

@@ -21,7 +21,7 @@ void Arma::set_dano(int dano){
     }
 }
 
-[[nodiscard]] std::string Arma::nome() const{ return nome_; }
-[[nodiscard]] int Arma::dano() const{ return dano_; }
+std::string Arma::nome() const{ return nome_; }
+int Arma::dano() const{ return dano_; }
 
 
