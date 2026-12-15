@@ -13,25 +13,12 @@
 #include <QWidget>
 #include <memory>
 #include <string>
-#include <vector>
 
 class JanelaArena : public QWidget, public Relatavel {
     Q_OBJECT
 
 private:
-
-    struct RegistroVisual {
-        std::string classe;
-        std::string nome;
-        int vidaBase;
-        int manaBase;
-        int nivel;
-        std::string nomeArma;
-        int danoArma;
-    };
-
     RegistroDeArena<std::unique_ptr<Personagem>> arena_;
-    std::vector<RegistroVisual> historicoInscritos_;
 
     QLabel* labelTitulo_ = nullptr;
     QComboBox* comboClasse_ = nullptr;

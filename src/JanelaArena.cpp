@@ -91,18 +91,17 @@ JanelaArena::JanelaArena(QWidget* parent) : QWidget(parent) {
 
     comboArma_ = new QComboBox(this);
     comboArma_->addItem("Espada Longa (+10 dano)", 10);
-    comboArma_->addItem("Cajado Arcano (+12 dano)", 15);
-    comboArma_->addItem("Varinha Mágica (+10 dano)", 10);
+    comboArma_->addItem("Cajado Arcano (+15 dano)", 15);
+    comboArma_->addItem("Varinha Magica (+10 dano)", 10);
     comboArma_->addItem("Machado de Guerra (+12 dano)", 12);
     comboArma_->addItem("Adaga Sombria (+5 dano)", 5);
     comboArma_->addItem("Grimorio Antigo (+15 dano)", 15);
     comboArma_->addItem("Tridente (+12 dano)", 12);
     comboArma_->addItem("Espada Curta (+8 dano)", 8);
     comboArma_->addItem("Katana (+10 dano)", 10);
-    comboArma_->addItem("Katana Amaldiçoada (+15 dano)", 15);
+    comboArma_->addItem("Katana Amaldicoada (+15 dano)", 15);
     comboArma_->addItem("Machadinha (+6 dano)", 6);
-    comboArma_->addItem("Lança (+8 dano)", 8);
-
+    comboArma_->addItem("Lanca (+8 dano)", 8);
 
     layoutLinha1->addWidget(comboClasse_);
     layoutLinha1->addWidget(campoNome_);
@@ -209,10 +208,6 @@ void JanelaArena::aoClicarInscrever() {
         arena_ += std::make_unique<Guerreiro>(ficha.vida, ficha.mana, ficha.nome, armaEscolhida, ficha.nivel);
     }
 
-    historicoInscritos_.push_back(RegistroVisual{
-        classeEscolhida, ficha.nome, ficha.vida, ficha.mana, ficha.nivel, nomeArma, danoArma
-    });
-
     atualizarListaVisual();
 
     campoNome_->clear();
@@ -254,24 +249,35 @@ void JanelaArena::aoClicarRodada() {
 }
 
 void JanelaArena::aoClicarCombateCompleto() {
-    if (historicoInscritos_.size() < 2) {
-        QMessageBox::warning(this, "Arena vazia", "Inscreva pelo menos 1 Heroi e 1 Inimigo para iniciar o Combate!");
+    int heroisVivos = 0;
+    int inimigosVivos = 0;
+
+    for (const auto& combatente : arena_) {
+        if (combatente && combatente->vida() > 0) {
+            if (combatente->heroico()) {
+                ++heroisVivos;
+            } else {
+                ++inimigosVivos;
+            }
+        }
+    }
+
+    if (heroisVivos == 0 || inimigosVivos == 0) {
+        QMessageBox::warning(this, "Lados incompletos",
+                             "A arena precisa de pelo menos 1 Heroi vivo e 1 Inimigo vivo para iniciar a Batalha Mortal!");
         return;
     }
 
     Combate batalha;
-    for (const auto& reg : historicoInscritos_) {
-        Arma arma(reg.nomeArma, reg.danoArma);
-        if (reg.classe == "Mago") {
-            batalha.Adicionar_Combatente(std::make_unique<Mago>(reg.vidaBase, reg.manaBase, reg.nome, arma, reg.nivel));
-        } else if (reg.classe == "Inimigo") {
-            batalha.Adicionar_Combatente(std::make_unique<Inimigo>(reg.vidaBase, reg.manaBase, reg.nome, arma, reg.nivel));
-        } else {
-            batalha.Adicionar_Combatente(std::make_unique<Guerreiro>(reg.vidaBase, reg.manaBase, reg.nome, arma, reg.nivel));
+    for (const auto& combatente : arena_) {
+        if (combatente && combatente->vida() > 0) {
+            batalha.Adicionar_Combatente(combatente.get());
         }
     }
 
     const std::string resultadoBatalha = batalha.Comecar_Combate();
+    atualizarListaVisual();
+    labelStatus_->setText(QString::fromStdString(relatarEstado()));
     QMessageBox::information(this, "Resultado da Batalha Mortal", QString::fromStdString(resultadoBatalha));
 }
 

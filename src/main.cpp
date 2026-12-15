@@ -1,22 +1,36 @@
 #include "rpg/rpg.hpp"
+#include "rpg/contrato.hpp"
 
 #include <iostream>
 #include <memory>
+#include <string>
 #include <vector>
 
 namespace rpg {
 int total_vivos_crtp() noexcept {
     return Mago::vivos() + Guerreiro::vivos() + Inimigo::vivos();
 }
-} // namespace rpg
+} 
+
+class PlacarTerminal : public Relatavel {
+    const RegistroDeArena<std::unique_ptr<Personagem>>& arena_;
+
+public:
+    explicit PlacarTerminal(const RegistroDeArena<std::unique_ptr<Personagem>>& a)
+        : arena_(a) {}
+
+    [[nodiscard]] std::string relatarEstado() const override {
+        return "Terminal ativo | Combatentes inscritos na arena: " + std::to_string(arena_.size());
+    }
+};
 
 int main() {
     {
         std::cout << "=== 1. o acervo polimorfico ===\n";
         std::vector<std::unique_ptr<Personagem>> acervo;
-        acervo.push_back(std::make_unique<Mago>(100, 80, "Merlin", Arma("Varinha", 35)));
-        acervo.push_back(std::make_unique<Guerreiro>(150, 40, "Arthur", Arma("Espada", 25), 70));
-        acervo.push_back(std::make_unique<Inimigo>(120, 50, "Malakor", Arma("Bastão", 20)));
+        acervo.push_back(std::make_unique<Mago>(100, 80, "Merlin", Arma("Varinha", 35), 1));
+        acervo.push_back(std::make_unique<Guerreiro>(150, 40, "Arthur", Arma("Espada", 25), 1, 70));
+        acervo.push_back(std::make_unique<Inimigo>(120, 50, "Malakor", Arma("Bastão", 20), 1));
 
         for (const auto& p : acervo) {
             std::cout << p->ficha() << "\n";
@@ -28,12 +42,13 @@ int main() {
         }
 
         RegistroDeArena<std::unique_ptr<Personagem>> arena;
-        arena += std::make_unique<Mago>(90, 60, "Morgana", Arma("Cajado", 30));
-        arena += std::make_unique<Guerreiro>(140, 30, "Lancelot", Arma("Espada longa", 22), 60);
-        arena += std::make_unique<Inimigo>(110, 40, "Goblin Rei", Arma("Clava", 25));
-        arena += std::make_unique<Mago>(95, 70, "Wanda", Arma("Grimório", 40));
+        arena += std::make_unique<Mago>(90, 60, "Morgana", Arma("Cajado", 30), 1);
+        arena += std::make_unique<Guerreiro>(140, 30, "Lancelot", Arma("Espada longa", 22), 1, 60);
+        arena += std::make_unique<Inimigo>(110, 40, "Goblin Rei", Arma("Clava", 25), 1);
+        arena += std::make_unique<Mago>(95, 70, "Wanda", Arma("Grimório", 40), 1);
 
-        std::cout << "Inscritos na arena: " << arena.size() << "\n";
+        PlacarTerminal placar(arena);
+        std::cout << placar.relatarEstado() << "\n";
         std::cout << arena.simularRodada();
 
         std::cout << "\n=== 3. os contadores ===\n";
@@ -100,11 +115,16 @@ int main() {
         }
 
         std::cout << "\n=== 6. o combate completo ===\n";
+        std::vector<std::unique_ptr<Personagem>> participantes_finais;
+        participantes_finais.push_back(std::make_unique<Guerreiro>(140, 50, "Aragorn", Arma("Anduril", 30), 1, 65));
+        participantes_finais.push_back(std::make_unique<Mago>(95, 80, "Gandalf", Arma("Cajado Branco", 35), 1));
+        participantes_finais.push_back(std::make_unique<Inimigo>(160, 60, "Balrog", Arma("Chicote de Fogo", 28), 1));
+        participantes_finais.push_back(std::make_unique<Inimigo>(110, 40, "Uruk-hai", Arma("Cimitarra", 22), 1));
+
         Combate batalha_final;
-        batalha_final.Adicionar_Combatente(std::make_unique<Guerreiro>(140, 50, "Aragorn", Arma("Anduril", 30), 65));
-        batalha_final.Adicionar_Combatente(std::make_unique<Mago>(95, 80, "Gandalf", Arma("Cajado Branco", 35)));
-        batalha_final.Adicionar_Combatente(std::make_unique<Inimigo>(160, 60, "Balrog", Arma("Chicote de Fogo", 28)));
-        batalha_final.Adicionar_Combatente(std::make_unique<Inimigo>(110, 40, "Uruk-hai", Arma("Cimitarra", 22)));
+        for (const auto& p : participantes_finais) {
+            batalha_final.Adicionar_Combatente(p.get());
+        }
 
         std::cout << batalha_final.Comecar_Combate();
     }

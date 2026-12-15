@@ -1,9 +1,8 @@
 #include "rpg/Combate.hpp"
-#include <utility>
 
-void Combate::Adicionar_Combatente(std::unique_ptr<Personagem> p) {
+void Combate::Adicionar_Combatente(Personagem* p) {
     if (p) {
-        combatentes_.push_back(std::move(p));
+        combatentes_.push_back(p);
     }
 }
 
@@ -20,12 +19,12 @@ std::string Combate::Comecar_Combate() {
         ++rodadas_;
         log += "===== RODADA: " + std::to_string(rodadas_) + " =====\n";
 
-        for (auto& p1 : combatentes_) {
+        for (auto* p1 : combatentes_) {
             if (p1->vida() <= 0) {
                 continue;
             }
 
-            for (auto& p2 : combatentes_) {
+            for (auto* p2 : combatentes_) {
                 if (p1 == p2 || p2->vida() <= 0) {
                     continue;
                 }
@@ -72,7 +71,7 @@ int Combate::Verificar_Ganhador() const {
     int herois_vivos = 0;
     int inimigos_vivos = 0;
 
-    for (const auto& p : combatentes_) {
+    for (const auto* p : combatentes_) {
         if (p->vida() > 0) {
             if (p->heroico()) {
                 ++herois_vivos;

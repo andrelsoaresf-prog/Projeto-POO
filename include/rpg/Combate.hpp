@@ -3,18 +3,17 @@
 
 #include "rpg/Personagem.hpp"
 #include <cstddef>
-#include <memory>
 #include <string>
 #include <vector>
 
 class Combate {
-    std::vector<std::unique_ptr<Personagem>> combatentes_;
+    std::vector<Personagem*> combatentes_;
     int rodadas_ = 0;
 
 public:
     Combate() = default;
 
-    void Adicionar_Combatente(std::unique_ptr<Personagem> p);
+    void Adicionar_Combatente(Personagem* p);
     [[nodiscard]] std::string Comecar_Combate();
     [[nodiscard]] int Verificar_Ganhador() const;
 
